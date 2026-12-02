@@ -10,10 +10,10 @@
 #include <openssl/err.h>
 #include <openssl/x509_vfy.h>
 
-//#include <openssl.h>
-//#pragma comment(lib, "ws2_32.lib")
 class MySocket {
 private:
+	HMODULE hModule;
+
 	typedef int (WSAAPI* WSAStartupFunc)(WORD wVersionRequested, LPWSADATA lpWSAData);
 	typedef int (WSAAPI* WSACleanupFunc)(void);
 	typedef int (WSAAPI* WSAGetLastErrorFunc)();
@@ -45,9 +45,9 @@ public:
 	CloseSocketFunc CloseSocket_Ptr;
 
 	bool load(){
-		HMODULE hModule = LoadLibraryA("ws2_32.dll");
+		hModule = LoadLibraryA("ws2_32.dll");
 
-		if (!hModule) {
+		if (!hModule)
 			std::cout << "Failed to load ws2_32.dll" << std::endl;
 			return false;
 		}
@@ -60,7 +60,7 @@ public:
 		Send_Ptr = (SendFunc)GetProcAddress(hModule, "send");		
 		Recv_Ptr = (RecvFunc)GetProcAddress(hModule, "recv");
 		GetAddrInfo_Ptr = (GetAddrInfoFunc)GetProcAddress(hModule, "getaddrinfo");
-		GetNameInfo_Ptr = (GetNameInfoFunc)GetProcAddress(hModule, "getnameinfo");
+		//GetNameInfo_Ptr = (GetNameInfoFunc)GetProcAddress(hModule, "getnameinfo");
 		//Gai_strerror_Ptr = (Gai_strerrorFunc)GetProcAddress(hModule, "gai_strerror");
 		WSAGetLastError_Ptr = (WSAGetLastErrorFunc)GetProcAddress(hModule, "WSAGetLastError");
 		FreeAddrInfo_Ptr = (FreeAddrInfoFunc)GetProcAddress(hModule, "freeaddrinfo");
@@ -90,6 +90,9 @@ public:
 
 	bool cleanup() {
 		int cleanupResult = WSACleanup_Ptr();
+		/*SSL_shutdown();
+		SSL_free();
+		SSL_CTX_free();*/
 		if (cleanupResult != 0) {
 			std::cerr << "WSACleanup failed with error: " << cleanupResult << std::endl;
 			return false;

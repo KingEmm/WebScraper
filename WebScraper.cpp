@@ -147,15 +147,38 @@ void printChildren(Tags* ptr) {
 	}
 }
 
+std::string getPath(const std::string& url) {
+	size_t start = url.find('/', url.find("://") + 3);
 
+	if (start == std::string::npos) {
+		return "/";
+	}
+
+	return url.substr(start);
+}
+
+std::string getHost(const std::string& url) {
+	size_t start = url.find("://");
+
+	if (start == std::string::npos)
+		start = 0;
+	else
+		start += 3;
+
+	size_t end = url.find_first_of("/?#", start);
+
+	return url.substr(start, end - start);
+}
 
 int main()
 {
 	MySocket mySocket;
 
-	string url;
+	string uri;
 	cout << "Enter URL: ";
-	cin >> url;
+	cin >> uri;
+
+	auto url = getHost(uri);
 
 	if (!mySocket.load()) {
 		std::cout << "Failed to load necessary socket at main\n";
@@ -177,8 +200,6 @@ int main()
 	std::cout << "Socket created successfully at main: " << sock << "\n";
 
 	if(!mySocket.connectToServer(sock)) {
-		mySocket.CloseSocket_Ptr(sock);
-		mySocket.cleanup();
 		std::cout << "Failed to connect to server." << std::endl;
 		return -1;
 	}
@@ -196,15 +217,22 @@ int main()
 		return -1;
 	}
 	
-	std::string requestData = "GET / HTTP/1.1\r\n"
-		"Connection: close\r\n"
-		"User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3\r\n"
-		"Content-Type: text/html\r\n";
+	std::string requestData;
 		//"Content-Length: 18\r\n"
 
 	std::ostringstream requestBuilder;
-	//requestBuilder << "GET " << path << "HTTP/1.1\r\n";
-	requestBuilder << "Host: " << url << "\r\n";
+	auto path = getPath(uri);
+	cout << "Path : " << path << endl;
+
+	if(path.length() == 0)
+		requestBuilder << "GET " << "/ " << "HTTP/1.1\r\n";
+	else
+		requestBuilder << "GET " << path << " HTTP/1.1\r\n";
+
+	requestBuilder << "Host: " << getHost(url) << "\r\n";
+	requestBuilder << "Connection: close\r\n";
+	requestBuilder << "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3\r\n";
+	requestBuilder << "Content-Type: text/html\r\n";
 
 	requestData.append(requestBuilder.str());
 	requestData.append("\r\n");
@@ -212,7 +240,7 @@ int main()
 	//mySocket.Send_Ptr(sock, requestData.c_str(), requestData.size(), 0);
 	mySocket.sendTLSData(ssl, requestData);
 
-	//cout << "\n\n" << requestData << "\n\n\n";
+	cout << "\n Request:\n " << requestData << "\n\n\n";
 	std::string data;
 	//vector<char> data;
 	//char* buffer = new char[4096];
@@ -246,26 +274,30 @@ int main()
 		cout << "Error While Opening File" << endl;
 	}
 
-	file << "Tag, Text, Attributes\n";
+	file << "Tag, Attributes, Text\n";
 
 	for (const auto item : ele) {
-		cout << item.name;
-		if (item.text.size() > 0)
-			cout << " | " << item.text << " | ";
+		file << item.name << " , " ;
 		if (item.attributes.size() > 0) {
 			auto len = item.attributes.size();
 			for (int i = 0; i < len; i++) {
 				auto it = std::next(item.attributes.begin(), i);
 				if (i == len - 1)
-					std::cout << ' ' << it->first << " : " << it->second;
+					file << ' ' << it->first << " : " << it->second;
 				else
-					std::cout << ' ' << it->first << " : " << it->second << " & ";
+					file << ' ' << it->first << " : " << it->second << " & ";
 			}
 		}
-		cout << "" << endl;//<< endl;
+		file << " , ";
+		if (item.text.size() > 0)
+			file << item.text;
+		file << "" << endl;//<< endl;
 	}
 	std::cout << "Hello CMake." << std::endl;
 	file.close();
+	SSL_shutdown(ssl);
+	SSL_free(ssl);
+	SSL_CTX_free(context);
 	mySocket.cleanup();
 	mySocket.CloseSocket_Ptr(sock);
 	return 0;

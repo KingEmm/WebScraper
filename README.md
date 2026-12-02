@@ -22,6 +22,7 @@ The long-term goal is to build a functional web scraper with a modular architect
 ### Software Demo Video
 
 [Watch the Project Introduction and Development Environment Setup](https://youtu.be/1B1WoyycN4s?is=a0On4GWjLg2L4ij2)
+[Watch the Project Milestone devlopment](https://youtu.be/CmIiYTFGiJg)
 
 ## Development Environment
 
@@ -41,6 +42,26 @@ The project is developed using:
 C++ is used for implementing networking functionality, managing socket connections, handling HTTP communication, and processing received data.
 
 The project also uses OpenSSL to implement TLS-based secure communication, protecting data exchanged between the scraper and remote web servers.
+
+## Future Work
+
+Although the project currently focuses on establishing secure network connections, communicating with web servers, and processing received HTML responses, several improvements are planned to expand its functionality and reliability.
+
+The following are some of the planned improvements:
+
+- **URL Parsing and Request Handling:** Implement a URL parser that extracts the scheme, hostname, port, path, and query parameters. This will allow the scraper to request specific resources instead of always requesting the root page.
+
+- **HTTP Response Processing:** Develop a more complete HTTP response parser to handle status codes, response headers, content lengths, and chunked transfer encoding. Also, improve support for redirects and different server responses.
+
+- **Improved HTML Parsing:** Develop a more structured HTML parser that builds a parent-child relationship between elements, handles nested tags more reliably, and supports HTML entities and other common HTML structures.
+
+- **Data Extraction and CSV Export:** Extend the extraction functionality to allow specific HTML elements and attributes to be selected and exported into CSV files. Improve CSV formatting and escaping to ensure extracted data is stored correctly.
+
+- **Networking and Resource Management:** Improve socket and TLS resource management, introduce configurable connection timeouts, strengthen error handling, and make certificate configuration more flexible.
+
+- **Testing and Cross-Platform Support:** Introduce automated tests for URL parsing, HTTP response processing, and HTML extraction. Explore abstracting the networking layer to make future support for other operating systems possible.
+
+These improvements will help evolve the project into a more reliable and maintainable C++ web scraping application while providing opportunities to explore lower-level networking, HTTP communication, and data processing.
 
 ## Useful Websites
 
